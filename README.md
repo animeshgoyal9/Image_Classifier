@@ -38,8 +38,6 @@ docshield/
         train_advanced.py      # Advanced training with YAML config
         train_synthetic.py     # Simple synthetic data training
         train_real_data.py     # Real data training
-        eval.py
-        tune.py
         utils.py
         metrics.py
       infer/
@@ -79,7 +77,7 @@ The system comprises three major components:
 
 1. **Data Preparation** – The `synth_dummy_data.py` script generates a tiny synthetic dataset with obvious watermarks to validate the pipeline end‑to‑end.  Real datasets should follow the same directory structure: `data/train/<class_name>` and `data/val/<class_name>` with image (and PDF) files.  The `DocClassificationDataset` class reads these files and applies augmentations defined in `augmentations.yaml` via Albumentations.
 2. **Training** – The `train.py` script loads configuration from `train.yaml` and `model.yaml`, instantiates the dataset and dataloader with balanced sampling, builds the model through `models.factory.create_model`, and trains using AdamW with a cosine annealing scheduler.  Metrics are logged to TensorBoard and checkpoints saved in `models/`.  Early stopping monitors macro‑F1 on the validation set.
-3. **Evaluation & Tuning** – The `eval.py` script evaluates a saved model on a validation or test set, computing accuracy, precision, recall, F1 (macro and per class) and AUROC.  Confusion matrices and precision–recall curves are stored in `reports/`.  The `tune.py` script performs hyperparameter search via Optuna and writes the best configuration and plots into `tuning/`.
+3. **Evaluation & Tuning** – Planned, not yet implemented: an `eval.py` (accuracy, precision, recall, macro/per-class F1, AUROC, confusion matrices) and an Optuna `tune.py`. Earlier README versions described these as existing; they do not exist in this repo.
 4. **Inference** – In production, the inference API loads the exported model and configuration from `inference.yaml`.  When a user uploads a file, the API converts PDFs to images (see `pdf_to_image.py`), preprocesses the image using the same transforms as training, runs inference, applies softmax to obtain probabilities and returns the top‑k results and Grad‑CAM saliency overlay.
 5. **UI** – The Streamlit UI communicates with the API using HTTP.  It displays the uploaded image/PDF preview, the predicted class (e.g., `ssn_real`, `dl_fake`, etc.), confidence score and saliency map.  The admin sidebar includes model selection, threshold and top‑k controls.
 
@@ -241,3 +239,15 @@ DocShield is designed to respect user privacy:
 | Inference API returns low confidence for all classes | Poorly trained model or domain shift | Ensure your training dataset covers the expected document distribution.  Perform hyperparameter tuning and increase dataset size. |
 
 For further assistance please open an issue on the project repository.
+
+## Status (Dec 2026 refresh)
+
+- What exists: synthetic + real-data training pipelines, EfficientNet/ViT
+  model factory, FastAPI inference API, Streamlit UI, Docker setup, and a
+  test suite under `tests/`.
+- What does not exist yet: `eval.py`, `tune.py`, and any reported benchmark
+  results. No accuracy/F1 numbers are claimed for this project until an
+  evaluation run on held-out data is committed under `reports/`.
+- Document-fraud detection on real identity documents needs careful data
+  governance; the synthetic-data path exists so the pipeline can be
+  exercised without real SSNs/licenses.
